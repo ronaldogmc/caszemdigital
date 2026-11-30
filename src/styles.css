@@ -239,4 +239,5 @@ body { margin: 0; font-family: var(--font-sans); letter-spacing: 0; }
 .invitation-dot[aria-current='page'] span { opacity: 1; transform: scale(1.25); }
 .invitation-dot:focus-visible { outline: 2px solid var(--ivory); }
 .page-counter { position: absolute; z-index: 5; bottom: 112px; right: 95px; font-size: 26px; color: var(--ivory); }
+#lovable-badge { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .invitation-seal, .envelope-photo { animation: none; } .envelope, .envelope-photo, .invitation-seal, .invitation-dot span { transition: none; } }
