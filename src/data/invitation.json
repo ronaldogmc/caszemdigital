@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-11-30T13:17:58.804Z",
+  "cover": {
+    "image": "/imagens/capa.jpg",
+    "initials": "M & L",
+    "sealColor": "oklch(0.48 0.048 145)",
+    "hint": "Toque no selo para abrir",
+    "eyebrow": "O NOSSO CASAMENTO",
+    "nameLeft": "Ronaldo",
+    "nameRight": "Leonardo",
+    "dateLabel": "08 · DEZEMBRO",
+    "dedication": "Um novo capítulo. O mesmo amor."
+  },
+  "pages": [
+    {
+      "id": "pagina-1",
+      "image": "/imagens/pagina1.jpg",
+      "title": "Marcela e Leonardo",
+      "text": "Você está recebendo\num convite especial",
+      "eyebrow": "COM AMOR, CONVIDAMOS VOCÊ",
+      "alt": "Marcela e Leonardo juntos em um jardim florido"
+    },
+    {
+      "id": "pagina-2",
+      "image": "/imagens/pagina2.jpg",
+      "title": "Uma história que\no tempo não apague",
+      "text": "Entre tantos caminhos, encontramos o nosso.\nAgora, queremos celebrar com você\no começo de um novo capítulo.",
+      "eyebrow": "MARCELA & LEONARDO",
+      "alt": "Marcela e Leonardo juntos em um jardim florido"
+    },
+    {
+      "id": "pagina-3",
+      "image": "/imagens/pagina3.jpg",
+      "title": "08 de dezembro",
+      "text": "Um dia para guardar no coração.\nCom amor, convidamos você\na celebrar a nossa união.",
+      "eyebrow": "MARCELA & LEONARDO",
+      "alt": "Jardim preparado para uma cerimônia de casamento"
+    },
+    {
+      "id": "pagina-4",
+      "image": "/imagens/pagina4.jpg",
+      "title": "Confirme sua\npresença",
+      "text": "Sua presença faz parte da nossa história.\nFale com os noivos para confirmar.\nEsperamos você, com todo o nosso amor.",
+      "eyebrow": "MARCELA & LEONARDO",
+      "alt": "Arranjo de rosas brancas e folhagens"
+    }
+  ]
+}
