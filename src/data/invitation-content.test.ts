@@ -29,4 +29,21 @@ describe("parseInvitation", () => {
     second.id = first.id;
     expect(parseInvitation(copy).ok).toBe(false);
   });
+
+  it("completa os links quando o convite antigo não tinha", () => {
+    const { links: _links, ...rest } = invitation;
+    const parsed = parseInvitation(rest);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(parsed.content.links).toEqual(["", "", ""]);
+  });
+
+  it("guarda um link https e recusa outro protocolo", () => {
+    const copy = structuredClone(invitation);
+    copy.links = ["https://exemplo.com/presenca", "", ""];
+    const parsed = parseInvitation(copy);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(parsed.content.links[0]).toBe("https://exemplo.com/presenca");
+    copy.links = ["javascript:alert(1)", "", ""];
+    expect(parseInvitation(copy).ok).toBe(false);
+  });
 });

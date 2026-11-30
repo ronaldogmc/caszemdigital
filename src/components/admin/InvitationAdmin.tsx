@@ -2,8 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import type { InvitationContent, InvitationPage } from "@/data/convite";
+import { LAST_PAGE_LINKS, type InvitationContent, type InvitationLinks, type InvitationPage } from "@/data/convite";
 import { loginAdmin, saveInvitation, uploadImage } from "@/lib/invitation.functions";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -92,21 +91,6 @@ export function InvitationAdmin({
   const targetRef = useRef<{ kind: "cover" } | { kind: "page"; id: string } | null>(null);
   const busy = useRef(false);
   const locked = saving || !writable;
-
-  function updateCover(key: keyof InvitationContent["cover"], value: string) {
-    setDraft((current) => ({ ...current, cover: { ...current.cover, [key]: value } }));
-    setDirty(true);
-    setMessage(null);
-  }
-
-  function updatePage(id: string, key: keyof InvitationPage, value: string) {
-    setDraft((current) => ({
-      ...current,
-      pages: current.pages.map((page) => (page.id === id ? { ...page, [key]: value } : page)),
-    }));
-    setDirty(true);
-    setMessage(null);
-  }
 
   async function persist(next: InvitationContent, success = "Convite salvo."): Promise<boolean> {
     if (busy.current) return false;
@@ -247,7 +231,7 @@ export function InvitationAdmin({
       </header>
       <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
         <p className="rounded-md bg-white px-4 py-3 text-sm">
-          Salvar grava as imagens e os textos neste projeto. Publique em seguida para os convidados
+          Salvar grava as imagens e os links neste projeto. Publique em seguida para os convidados
           verem a versão nova.
         </p>
         {!writable ? (
@@ -282,78 +266,18 @@ export function InvitationAdmin({
 
         <section className="rounded-xl border bg-white p-5 shadow-sm">
           <h2 className="mb-4 text-lg font-medium">Capa</h2>
-          <div className="grid gap-6 md:grid-cols-[11rem_1fr]">
-            <ImagePicker
-              images={images}
-              value={draft.cover.image}
-              disabled={locked}
-              onUpload={() => openPicker({ kind: "cover" })}
-              onPick={(url) =>
-                void chooseImage((current) => ({
-                  ...current,
-                  cover: { ...current.cover, image: url },
-                }))
-              }
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                id="cover-eyebrow"
-                label="Texto pequeno"
-                value={draft.cover.eyebrow}
-                disabled={locked}
-                onChange={(value) => updateCover("eyebrow", value)}
-              />
-              <Field
-                id="cover-date"
-                label="Data"
-                value={draft.cover.dateLabel}
-                disabled={locked}
-                onChange={(value) => updateCover("dateLabel", value)}
-              />
-              <Field
-                id="cover-left"
-                label="Primeiro nome"
-                value={draft.cover.nameLeft}
-                disabled={locked}
-                onChange={(value) => updateCover("nameLeft", value)}
-              />
-              <Field
-                id="cover-right"
-                label="Segundo nome"
-                value={draft.cover.nameRight}
-                disabled={locked}
-                onChange={(value) => updateCover("nameRight", value)}
-              />
-              <Field
-                id="cover-initials"
-                label="Iniciais do selo"
-                value={draft.cover.initials}
-                disabled={locked}
-                onChange={(value) => updateCover("initials", value)}
-              />
-              <Field
-                id="cover-color"
-                label="Cor do selo"
-                value={draft.cover.sealColor}
-                disabled={locked}
-                onChange={(value) => updateCover("sealColor", value)}
-              />
-              <Field
-                id="cover-hint"
-                label="Dica"
-                value={draft.cover.hint}
-                disabled={locked}
-                onChange={(value) => updateCover("hint", value)}
-              />
-              <Field
-                id="cover-dedication"
-                label="Dedicatória"
-                value={draft.cover.dedication}
-                disabled={locked}
-                onChange={(value) => updateCover("dedication", value)}
-              />
-            </div>
-          </div>
+          <ImagePicker
+            images={images}
+            value={draft.cover.image}
+            disabled={locked}
+            onUpload={() => openPicker({ kind: "cover" })}
+            onPick={(url) =>
+              void chooseImage((current) => ({
+                ...current,
+                cover: { ...current.cover, image: url },
+              }))
+            }
+          />
         </section>
 
         {draft.pages.map((page, index) => (
@@ -390,56 +314,64 @@ export function InvitationAdmin({
                 </Button>
               </div>
             </div>
-            <div className="grid gap-6 md:grid-cols-[11rem_1fr]">
-              <ImagePicker
-                images={images}
-                value={page.image}
-                disabled={locked}
-                onUpload={() => openPicker({ kind: "page", id: page.id })}
-                onPick={(url) =>
-                  void chooseImage((current) => ({
-                    ...current,
-                    pages: current.pages.map((item) =>
-                      item.id === page.id ? { ...item, image: url } : item,
-                    ),
-                  }))
-                }
-              />
-              <div className="grid gap-4">
-                <Field
-                  id={`${page.id}-eyebrow`}
-                  label="Texto pequeno"
-                  value={page.eyebrow}
-                  disabled={locked}
-                  onChange={(value) => updatePage(page.id, "eyebrow", value)}
-                />
-                <Field
-                  id={`${page.id}-title`}
-                  label="Título"
-                  value={page.title}
-                  multiline
-                  disabled={locked}
-                  onChange={(value) => updatePage(page.id, "title", value)}
-                />
-                <Field
-                  id={`${page.id}-text`}
-                  label="Texto"
-                  value={page.text}
-                  multiline
-                  disabled={locked}
-                  onChange={(value) => updatePage(page.id, "text", value)}
-                />
-                <Field
-                  id={`${page.id}-alt`}
-                  label="Descrição da imagem"
-                  value={page.alt}
-                  disabled={locked}
-                  onChange={(value) => updatePage(page.id, "alt", value)}
-                />
-              </div>
-            </div>
+            <ImagePicker
+              images={images}
+              value={page.image}
+              disabled={locked}
+              onUpload={() => openPicker({ kind: "page", id: page.id })}
+              onPick={(url) =>
+                void chooseImage((current) => ({
+                  ...current,
+                  pages: current.pages.map((item) =>
+                    item.id === page.id ? { ...item, image: url } : item,
+                  ),
+                }))
+              }
+            />
           </section>
         ))}
+
+        <section className="rounded-xl border bg-white p-5 shadow-sm">
+          <h2 className="text-lg font-medium">Links da última página</h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">
+            Os três círculos da última página abrem estes endereços. Deixe em branco para o círculo
+            não abrir nada.
+          </p>
+          <div className="grid gap-4">
+            {LAST_PAGE_LINKS.map((action, index) => {
+              const slot = index as 0 | 1 | 2;
+              const fieldId = `link-${slot + 1}`;
+              return (
+                <div key={action.label} className="space-y-2">
+                  <Label htmlFor={fieldId}>
+                    Link {slot + 1} — {action.label}
+                  </Label>
+                  <Input
+                    id={fieldId}
+                    type="text"
+                    inputMode="url"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="https://"
+                    disabled={locked}
+                    value={draft.links[slot] ?? ""}
+                    onChange={(event) => {
+                      const links: InvitationLinks = [
+                        draft.links[0] ?? "",
+                        draft.links[1] ?? "",
+                        draft.links[2] ?? "",
+                      ];
+                      links[slot] = event.target.value;
+                      setDraft({ ...draft, links });
+                      setDirty(true);
+                      setMessage(null);
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
         <Button
           type="button"
@@ -469,7 +401,7 @@ function ImagePicker({
 }) {
   return (
     <div className="space-y-3">
-      <img src={value} alt="" className="aspect-[9/16] w-full rounded-md object-cover" />
+      <img src={value} alt="" className="aspect-[9/16] w-40 rounded-md object-cover" />
       <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onUpload}>
         Enviar imagem
       </Button>
@@ -490,44 +422,6 @@ function ImagePicker({
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Field({
-  id,
-  label,
-  value,
-  onChange,
-  multiline = false,
-  disabled,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  multiline?: boolean;
-  disabled: boolean;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      {multiline ? (
-        <Textarea
-          id={id}
-          value={value}
-          disabled={disabled}
-          rows={3}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      ) : (
-        <Input
-          id={id}
-          value={value}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
     </div>
   );
 }

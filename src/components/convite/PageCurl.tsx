@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import type { InvitationPage } from "@/data/convite";
+import type { InvitationLinks, InvitationPage } from "@/data/convite";
 import { Page } from "./Page";
 import { Dots } from "./Dots";
 import { END, HEIGHT, REST, WIDTH, fold, shouldComplete, type Point } from "./geometry";
@@ -24,16 +24,23 @@ interface Gesture {
   moved: boolean;
 }
 
+function cornerPoint(direction: 1 | -1, p: Point): Point {
+  return {
+    x: Math.min(direction === 1 ? p.x : WIDTH - p.x, WIDTH - 1),
+    y: Math.min(p.y, HEIGHT - 1),
+  };
+}
+
 export function PageCurl({
   enabled,
   reducedMotion,
   pages,
-  initials,
+  links,
 }: {
   enabled: boolean;
   reducedMotion: boolean;
   pages: InvitationPage[];
-  initials: string;
+  links: InvitationLinks;
 }) {
   const [index, setIndex] = useState(0);
   const [turn, setTurn] = useState<Turn | null>(null);
@@ -87,9 +94,9 @@ export function PageCurl({
       )
         return;
       const direction = target > index ? 1 : -1;
-      const value: Turn = { direction, target, point: direction === 1 ? REST : END };
+      const value: Turn = { direction, target, point: REST };
       update(value);
-      animate(value, direction === 1 ? END : REST, 750, true);
+      animate(value, END, 750, true);
     },
     [enabled, busy, index, pages.length, update, animate],
   );
@@ -122,7 +129,7 @@ export function PageCurl({
       busy ||
       !event.isPrimary ||
       event.button !== 0 ||
-      (event.target as HTMLElement).closest("button")
+      (event.target as HTMLElement).closest("button, a")
     )
       return;
     const p = local(event);
@@ -139,10 +146,7 @@ export function PageCurl({
       update({
         direction,
         target,
-        point:
-          direction === 1
-            ? { x: Math.min(p.x, WIDTH - 1), y: Math.min(p.y, HEIGHT - 1) }
-            : { x: -WIDTH + 2 * p.x, y: p.y },
+        point: cornerPoint(direction, p),
       });
   }
   function move(event: PointerEvent<HTMLDivElement>) {
@@ -155,10 +159,7 @@ export function PageCurl({
       update({
         direction: g.direction,
         target: index + g.direction,
-        point:
-          g.direction === 1
-            ? { x: Math.min(p.x, WIDTH - 1), y: Math.min(p.y, HEIGHT - 1) }
-            : { x: -WIDTH + 2 * p.x, y: p.y },
+        point: cornerPoint(g.direction, p),
       });
   }
   function release(event: PointerEvent<HTMLDivElement>, cancelled = false) {
@@ -173,13 +174,7 @@ export function PageCurl({
         !cancelled &&
         shouldComplete(g.start, g.last) &&
         (g.direction === 1 ? g.last.x < g.start.x : g.last.x > g.start.x);
-      const destination = complete
-        ? g.direction === 1
-          ? END
-          : REST
-        : g.direction === 1
-          ? REST
-          : END;
+      const destination = complete ? END : REST;
       animate(value, destination, complete ? 450 : 350, complete);
     } else {
       update(null);
@@ -192,8 +187,8 @@ export function PageCurl({
   }
 
   const backward = turn?.direction === -1;
-  const topIndex = backward ? (turn?.target ?? index) : index;
-  const underIndex = backward ? index : (turn?.target ?? Math.min(index + 1, pages.length - 1));
+  const topIndex = index;
+  const underIndex = turn?.target ?? Math.min(index + 1, pages.length - 1);
   const topPage = pages[topIndex];
   const underPage = pages[underIndex];
   if (!topPage || !underPage) return null;
@@ -216,11 +211,16 @@ export function PageCurl({
     >
       <div className={`curl-layers ${backward ? "curl-backward" : ""}`}>
         <div className="curl-under">
-          <Page page={underPage} number={underIndex + 1} initials={initials} mirrored={backward} />
+          <Page page={underPage} number={underIndex + 1} mirrored={backward} actions={null} />
         </div>
         {curling && <div className="curl-shadow" style={shadeStyle} aria-hidden="true" />}
         <div className="curl-top" style={{ clipPath: curling ? geometry.top : undefined }}>
-          <Page page={topPage} number={topIndex + 1} initials={initials} mirrored={backward} />
+          <Page
+            page={topPage}
+            number={topIndex + 1}
+            mirrored={backward}
+            actions={!backward && topIndex === pages.length - 1 ? links : null}
+          />
         </div>
         {curling && (
           <div className="curl-flap-wrapper" aria-hidden="true">
@@ -229,12 +229,7 @@ export function PageCurl({
               style={{ clipPath: geometry.flap, transform: `matrix(${geometry.matrix.join(",")})` }}
             >
               <div className="flap-ghost">
-                <Page
-                  page={topPage}
-                  number={topIndex + 1}
-                  initials={initials}
-                  mirrored={backward}
-                />
+                <Page page={topPage} number={topIndex + 1} mirrored={backward} actions={null} />
               </div>
               <div className="flap-light" style={shadeStyle} />
             </div>

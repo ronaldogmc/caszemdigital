@@ -1,52 +1,68 @@
-import type { InvitationPage } from "@/data/convite";
+import { LAST_PAGE_LINKS, type InvitationLinks, type InvitationPage } from "@/data/convite";
+
+// Circles measured on the 576×1024 invitation art and scaled into the 1080×1920 page.
+const ACTION_SPOTS = [
+  { left: 243, top: 1536 },
+  { left: 477, top: 1536 },
+  { left: 710, top: 1536 },
+] as const;
 
 export function Page({
   page,
   number,
-  initials,
   mirrored = false,
+  actions,
 }: {
   page: InvitationPage;
   number: number;
-  initials: string;
   mirrored?: boolean;
+  actions: InvitationLinks | null;
 }) {
   return (
     <article
       className={`invitation-page ${mirrored ? "page-mirrored" : ""}`}
-      aria-label={`Página ${number}: ${page.title.replaceAll("\n", " ")}`}
+      aria-label={`Página ${number}`}
     >
-      <div className="page-copy">
-        <div className="page-eyebrow">{page.eyebrow}</div>
-        <h2>{page.title}</h2>
-        <div className="page-divider" aria-hidden="true">
-          <span />✧<span />
-        </div>
-        <p>{page.text}</p>
-      </div>
       <img
         className="page-photo"
         src={page.image}
         alt={page.alt}
         width={1080}
-        height={1440}
+        height={1920}
         loading={number === 1 ? "eager" : "lazy"}
         draggable={false}
       />
-      <div className="page-bottom-shade" />
-      <Signature initials={initials} />
+      {actions
+        ? LAST_PAGE_LINKS.map((action, index) => {
+            const href = actions[index] ?? "";
+            const spot = ACTION_SPOTS[index];
+            if (!spot) return null;
+            const style = { left: spot.left, top: spot.top };
+            if (href.length === 0) {
+              return (
+                <button
+                  key={action.label}
+                  type="button"
+                  className="page-action"
+                  style={style}
+                  aria-label={action.label}
+                />
+              );
+            }
+            return (
+              <a
+                key={action.label}
+                className="page-action"
+                style={style}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={action.label}
+                draggable={false}
+              />
+            );
+          })
+        : null}
     </article>
   );
-}
-
-function Signature({ initials }: { initials: string }) {
-  const [left, right, ...rest] = initials.split("&");
-  if (left !== undefined && right !== undefined && rest.length === 0) {
-    return (
-      <span className="page-signature">
-        {left.trim()} <span>&</span> {right.trim()}
-      </span>
-    );
-  }
-  return <span className="page-signature">{initials}</span>;
 }

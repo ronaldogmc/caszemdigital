@@ -9,26 +9,31 @@ import { getInvitation } from "@/lib/invitation.functions";
 export const Route = createFileRoute("/")({
   loader: () => getInvitation(),
   staleTime: 0,
-  head: () => ({
-    meta: [
-      { title: "Marcela & Leonardo — Convite de casamento" },
-      {
-        name: "description",
-        content:
-          "Um novo capítulo. O mesmo amor. Abra o convite de casamento de Marcela e Leonardo — 08 de dezembro.",
-      },
-      { property: "og:title", content: "Marcela & Leonardo — Nosso casamento" },
-      {
-        property: "og:description",
-        content:
-          "Você está recebendo um convite especial. Celebre a nossa união em 08 de dezembro.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:image", content: socialCover },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: socialCover },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const left = loaderData?.cover.nameLeft ?? "Jheniffer";
+    const right = loaderData?.cover.nameRight ?? "Abimael";
+    return {
+      meta: [
+        { title: `${left} & ${right} — Convite` },
+        {
+          name: "description",
+          content: `Abra o convite de ${left} e ${right}.`,
+        },
+        {
+          property: "og:title",
+          content: `${left} & ${right} — Convite`,
+        },
+        {
+          property: "og:description",
+          content: `Clique no envelope para abrir o convite de ${left} e ${right}.`,
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:image", content: socialCover },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: socialCover },
+      ],
+    };
+  },
   component: Index,
 });
 
@@ -60,7 +65,7 @@ function Index() {
           enabled={opened}
           reducedMotion={reducedMotion}
           pages={invitation.pages}
-          initials={invitation.cover.initials}
+          links={invitation.links}
         />
         {!opened && (
           <Cover

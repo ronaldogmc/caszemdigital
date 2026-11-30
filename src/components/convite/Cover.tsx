@@ -1,5 +1,4 @@
-import { useState, type CSSProperties } from "react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import type { CoverContent } from "@/data/convite";
 
 export function Cover({
@@ -22,47 +21,21 @@ export function Cover({
       className={`envelope ${opening ? "envelope-opening" : ""}`}
       aria-label="Capa do convite"
     >
-      <img
-        className="envelope-photo"
-        src={cover.image}
-        alt={`Capa do convite de ${cover.nameLeft} e ${cover.nameRight}`}
-        width={1080}
-        height={1920}
-      />
-      <div className="envelope-wash" />
-      <svg className="envelope-lines" viewBox="0 0 1080 1920" aria-hidden="true">
-        <path d="M 0 0 L 540 930 L 1080 0" />
-      </svg>
-      <div className="cover-heading">
-        <span className="cover-eyebrow">{cover.eyebrow}</span>
-        <h1>
-          {cover.nameLeft} <span>&</span> {cover.nameRight}
-        </h1>
-        <div className="cover-date">{cover.dateLabel}</div>
-      </div>
-      <div className="seal-position">
-        <Button
-          variant="seal"
-          size="invitation"
-          aria-label="Abrir convite"
-          onClick={open}
-          disabled={opening}
-          style={{ "--seal": cover.sealColor } as CSSProperties}
-        >
-          <span className="seal-inner">
-            <span className="seal-flourish">❧</span>
-            <span className="seal-initials">{cover.initials}</span>
-            <span className="seal-flourish seal-flourish-bottom">❧</span>
-          </span>
-        </Button>
-      </div>
-      <div className="cover-footer">
-        <span className="cover-hint">{cover.hint}</span>
-        <span className="cover-dedication">{cover.dedication}</span>
-        <div className="cover-ornament" aria-hidden="true">
-          ✧
-        </div>
-      </div>
+      <button
+        type="button"
+        className="envelope-hit"
+        aria-label="Abrir convite"
+        onClick={open}
+        disabled={opening}
+      >
+        <img
+          className="envelope-photo"
+          src={cover.image}
+          alt={`Capa do convite de ${cover.nameLeft} e ${cover.nameRight}`}
+          width={1080}
+          height={1920}
+        />
+      </button>
     </section>
   );
 }

@@ -19,10 +19,19 @@ export interface InvitationPage {
   alt: string;
 }
 
+export type InvitationLinks = [string, string, string];
+
+export const LAST_PAGE_LINKS = [
+  { label: "Confirmar presença" },
+  { label: "Lista de presentes" },
+  { label: "Local da recepção" },
+] as const;
+
 export interface InvitationContent {
   updatedAt: string;
   cover: CoverContent;
   pages: InvitationPage[];
+  links: InvitationLinks;
 }
 
 export type ParseResult = { ok: true; content: InvitationContent } | { ok: false; error: string };
@@ -74,6 +83,42 @@ function sealColor(value: unknown): Field {
     return { ok: false, error: "A cor do selo está inválida. Use oklch, rgb ou hexadecimal." };
   }
   return { ok: true, value: trimmed };
+}
+
+function linkHref(value: unknown, label: string): Field {
+  if (typeof value !== "string") return { ok: false, error: `O ${label} precisa ser um endereço.` };
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return { ok: true, value: "" };
+  if (trimmed.length > 500) return { ok: false, error: `O ${label} pode ter no máximo 500 caracteres.` };
+  if (hasControlCharacter(trimmed)) {
+    return { ok: false, error: `O ${label} contém caracteres inválidos.` };
+  }
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return { ok: false, error: `O ${label} precisa começar com https://.` };
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return { ok: false, error: `O ${label} precisa começar com https://.` };
+  }
+  return { ok: true, value: trimmed };
+}
+
+function parseLinks(
+  value: unknown,
+): { ok: true; value: InvitationLinks } | { ok: false; error: string } {
+  if (value === undefined) return { ok: true, value: ["", "", ""] };
+  if (!Array.isArray(value) || value.length !== 3) {
+    return { ok: false, error: "Informe os três links da última página." };
+  }
+  const parsed: string[] = [];
+  for (let index = 0; index < LAST_PAGE_LINKS.length; index += 1) {
+    const href = linkHref(value[index], `link ${index + 1}`);
+    if (!href.ok) return href;
+    parsed.push(href.value);
+  }
+  return { ok: true, value: [parsed[0] ?? "", parsed[1] ?? "", parsed[2] ?? ""] };
 }
 
 function timestamp(value: unknown): string {
@@ -149,6 +194,8 @@ export function parseInvitation(value: unknown): ParseResult {
   if (!dedication.ok) return dedication;
   const pages = parsePages(source["pages"]);
   if (!pages.ok) return pages;
+  const links = parseLinks(source["links"]);
+  if (!links.ok) return links;
   return {
     ok: true,
     content: {
@@ -165,6 +212,7 @@ export function parseInvitation(value: unknown): ParseResult {
         dedication: dedication.value,
       },
       pages: pages.value,
+      links: links.value,
     },
   };
 }

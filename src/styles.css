@@ -180,8 +180,10 @@ body { margin: 0; font-family: var(--font-sans); letter-spacing: 0; }
   overflow: hidden; touch-action: none; user-select: none; box-shadow: var(--shadow-stage); background: var(--paper);
 }
 .envelope { position: absolute; inset: 0; z-index: 20; color: var(--ink); overflow: hidden; transition: opacity 1.4s ease, filter 1.4s ease; }
-.envelope-photo, .envelope-wash, .envelope-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-.envelope-photo { object-fit: cover; }
+.envelope-hit { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.envelope-hit:focus-visible { outline: 4px solid var(--gold); outline-offset: -12px; }
+.envelope-hit:disabled { cursor: default; }
+.envelope-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: center; animation: seal-pulse 3.8s ease-in-out infinite; transition: transform 0.9s ease, opacity 0.8s ease; }
 .envelope-wash { background: linear-gradient(180deg, oklch(0.97 0.007 95 / 0.38), transparent 55%, oklch(0.96 0.012 95 / 0.65)); }
 .envelope-lines { fill: none; stroke: var(--ivory); stroke-width: 2; opacity: 0.8; pointer-events: none; }
 .cover-heading { position: absolute; top: 225px; left: 120px; right: 120px; text-align: center; }
@@ -205,7 +207,7 @@ body { margin: 0; font-family: var(--font-sans); letter-spacing: 0; }
 .cover-dedication { display: block; margin-top: 100px; font-size: 30px; }
 .cover-ornament { margin-top: 35px; font-size: 40px; }
 .envelope-opening { opacity: 0; filter: blur(18px); pointer-events: none; }
-.envelope-opening .invitation-seal { animation: none; transform: scale(1.6); opacity: 0; }
+.envelope-opening .envelope-photo { animation: none; transform: scale(1.08); opacity: 0; }
 @keyframes seal-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 .page-book, .curl-layers, .curl-under, .curl-top, .curl-flap-wrapper { position: absolute; inset: 0; }
 .page-book { cursor: grab; }
@@ -218,7 +220,9 @@ body { margin: 0; font-family: var(--font-sans); letter-spacing: 0; }
 .page-copy p { font-family: var(--font-sans); font-size: 46px; line-height: 1.3; white-space: pre-line; margin-top: 20px; color: var(--ink-soft); }
 .page-divider { display: flex; align-items: center; justify-content: center; gap: 20px; color: var(--ink-soft); font-size: 34px; }
 .page-divider span { width: 75px; height: 1px; background: var(--ink-soft); opacity: 0.4; }
-.page-photo { position: absolute; bottom: 0; width: 100%; height: 62%; object-fit: cover; object-position: center; mask-image: linear-gradient(transparent, oklch(0 0 0) 30%); pointer-events: none; }
+.page-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
+.page-action { position: absolute; z-index: 4; width: 135px; height: 135px; border: 0; border-radius: 50%; padding: 0; background: transparent; cursor: pointer; }
+.page-action:focus-visible { outline: 4px solid var(--gold); outline-offset: -8px; }
 .page-bottom-shade { position: absolute; inset: 65% 0 0; background: linear-gradient(transparent, oklch(0.24 0.015 145 / 0.55)); }
 .page-signature { position: absolute; bottom: 215px; width: 100%; text-align: center; font-size: 62px; color: var(--ivory); }
 .page-signature span { font-family: var(--font-display); font-size: 51px; }
@@ -235,4 +239,4 @@ body { margin: 0; font-family: var(--font-sans); letter-spacing: 0; }
 .invitation-dot[aria-current='page'] span { opacity: 1; transform: scale(1.25); }
 .invitation-dot:focus-visible { outline: 2px solid var(--ivory); }
 .page-counter { position: absolute; z-index: 5; bottom: 112px; right: 95px; font-size: 26px; color: var(--ivory); }
-@media (prefers-reduced-motion: reduce) { .invitation-seal { animation: none; } .envelope, .invitation-seal, .invitation-dot span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .invitation-seal, .envelope-photo { animation: none; } .envelope, .envelope-photo, .invitation-seal, .invitation-dot span { transition: none; } }
