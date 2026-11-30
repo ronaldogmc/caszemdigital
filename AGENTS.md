@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Invitation architecture
+- Keep invitation content in `src/data/convite.ts` and presentation in separate Cover, Page, PageCurl and Dots components so content edits do not alter interaction logic.
+- Use a fixed 1080×1920 coordinate space scaled to the viewport; all pointer coordinates must be converted into that space so curl geometry is consistent across devices.
+- Implement page turns with pure half-plane clipping and reflection helpers plus requestAnimationFrame, not an animation dependency, so the fold follows the pointer precisely.
